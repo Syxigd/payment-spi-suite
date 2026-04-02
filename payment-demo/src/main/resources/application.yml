@@ -1,0 +1,5 @@
+payment:
+  spi:
+    prefer-spring-beans: true
+server:
+  port: 8080

@@ -1,0 +1,2 @@
+com.company.payment.spi.test.TestPayService
+com.company.payment.spi.test.FallbackPayService
