@@ -1,0 +1,6 @@
+payment:
+  spi:
+    prefer-spring-beans: true
+    enable-callback-idempotency: true
+server:
+  port: 8080

@@ -17,9 +17,6 @@
     <modules>
         <module>payment-spi-core</module>
         <module>payment-spi-spring-boot-starter</module>
-        <module>payment-channel-alipay</module>
-        <module>payment-channel-wechat</module>
-        <module>payment-demo</module>
     </modules>
 
     <properties>
