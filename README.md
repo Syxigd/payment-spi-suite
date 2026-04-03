@@ -73,6 +73,51 @@ public class LoggingWrapper implements MessageFormatter {
 - 支持多层 Wrapper 链式包装
 - 零侵入添加日志、监控、缓存、异常处理
 
+### 6. 扩展点自动激活（Activate）
+根据运行时上下文自动激活符合条件的扩展，适用于过滤器链、拦截器链等场景：
+
+```java
+@Extension(name = "auth", group = "filter")
+@Activate(group = {"consumer"}, order = 100)
+public class AuthFilter implements Filter {
+    @Override
+    public String filter(String input) {
+        // 仅在 consumer 端激活
+        return input;
+    }
+}
+
+// 使用
+List<Filter> filters = registry.getActivated(Map.of("group", "consumer"));
+```
+
+**特性：**
+- 按 `group` 激活：consumer/provider 分组过滤
+- 按 `value` 激活：根据参数键存在性激活（如 cache.enabled）
+- 组合激活：同时满足 group 和 value 条件
+- 自动排序：按 `order` 字段排序，构建有序过滤链
+
+### 7. 自适应扩展（Adaptive）
+运行时根据参数动态选择扩展实现，无需硬编码：
+
+```java
+public interface Protocol {
+    @Adaptive({"protocol"})
+    String send(Map<String, String> params, String message);
+}
+
+// 使用
+Protocol adaptive = registry.getAdaptive();
+adaptive.send(Map.of("protocol", "http"), "data");    // 自动路由到 HttpProtocol
+adaptive.send(Map.of("protocol", "dubbo"), "data");   // 自动路由到 DubboProtocol
+```
+
+**特性：**
+- JDK 动态代理：拦截方法调用，提取参数
+- 多参数名优先级：`@Adaptive({"protocol", "p"})` 按顺序查找
+- 参数缺失检测：未找到参数或扩展时抛出 IllegalArgumentException
+- 适用场景：协议自适应、路由策略、负载均衡算法动态选择
+
 ## 技术架构
 
 ### 核心模块
@@ -184,6 +229,8 @@ public class XmlFormatter implements MessageFormatter {
 - ✅ 默认扩展回退
 - ✅ 冲突检测（重复名称、重复键、多个默认）
 - ✅ Wrapper 自动包装机制
+- ✅ Activate 条件激活（group/value/组合/排序）
+- ✅ Adaptive 自适应扩展（动态路由/参数提取/异常处理）
 - ✅ Spring Boot 自动装配
 - ✅ AOP 代理支持
 
@@ -196,10 +243,12 @@ public class XmlFormatter implements MessageFormatter {
 
 ## 项目亮点
 
-1. **架构设计**：借鉴 Dubbo SPI，简化为适合业务场景的轻量级实现
+1. **架构设计**：借鉴 Dubbo SPI 核心机制，简化为适合业务场景的轻量级实现
 2. **Wrapper 机制**：装饰器模式实现扩展点自动包装，零侵入添加横切关注点
-3. **性能优化**：启动期注册 + 运行期查表，热路径 < 1ms
-4. **工程实践**：单元测试、异常体系、文档完善
-5. **Spring 集成**：无缝支持依赖注入、AOP、事务
+3. **Activate 机制**：条件激活实现过滤器链自动组装，支持 group/value 组合匹配
+4. **Adaptive 机制**：JDK 动态代理实现运行时自适应扩展选择，参数驱动路由
+5. **性能优化**：启动期注册 + 运行期查表，热路径 < 1ms
+6. **工程实践**：单元测试覆盖核心场景、完善异常体系、详细文档
+7. **Spring 集成**：无缝支持依赖注入、AOP、事务
 
 查看 `examples/` 目录获取完整示例。
