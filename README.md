@@ -45,6 +45,34 @@
 - **运行期查表**：热路径仅 Map 查找，无反射、无类路径扫描
 - **懒加载支持**：使用 ServiceLoader.stream() 避免提前实例化
 
+### 5. 扩展点自动包装（Wrapper）
+借鉴 Dubbo SPI Wrapper 机制，通过装饰器模式为扩展添加横切关注点：
+
+```java
+@Extension(name = "logging", wrapper = true)
+public class LoggingWrapper implements MessageFormatter {
+    private final MessageFormatter delegate;
+    
+    public LoggingWrapper(MessageFormatter delegate) {
+        this.delegate = delegate;
+    }
+    
+    @Override
+    public String format(String message) {
+        System.out.println("[LOG] Before: " + message);
+        String result = delegate.format(message);
+        System.out.println("[LOG] After: " + result);
+        return result;
+    }
+}
+```
+
+**特性：**
+- 自动识别 `wrapper = true` 的扩展
+- 按顺序包装所有非 Wrapper 扩展
+- 支持多层 Wrapper 链式包装
+- 零侵入添加日志、监控、缓存、异常处理
+
 ## 技术架构
 
 ### 核心模块
@@ -155,6 +183,7 @@ public class XmlFormatter implements MessageFormatter {
 - ✅ ExtensionRegistry 多维度选择
 - ✅ 默认扩展回退
 - ✅ 冲突检测（重复名称、重复键、多个默认）
+- ✅ Wrapper 自动包装机制
 - ✅ Spring Boot 自动装配
 - ✅ AOP 代理支持
 
@@ -168,8 +197,9 @@ public class XmlFormatter implements MessageFormatter {
 ## 项目亮点
 
 1. **架构设计**：借鉴 Dubbo SPI，简化为适合业务场景的轻量级实现
-2. **性能优化**：启动期注册 + 运行期查表，热路径 < 1ms
-3. **工程实践**：单元测试、异常体系、文档完善
-4. **Spring 集成**：无缝支持依赖注入、AOP、事务
+2. **Wrapper 机制**：装饰器模式实现扩展点自动包装，零侵入添加横切关注点
+3. **性能优化**：启动期注册 + 运行期查表，热路径 < 1ms
+4. **工程实践**：单元测试、异常体系、文档完善
+5. **Spring 集成**：无缝支持依赖注入、AOP、事务
 
 查看 `examples/` 目录获取完整示例。
