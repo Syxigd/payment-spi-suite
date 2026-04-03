@@ -77,6 +77,29 @@ public class ExtensionRegistry<T> {
                 .collect(Collectors.toList());
     }
 
+    public List<T> getActivated(Map<String, String> context) {
+        String contextGroup = context.getOrDefault("group", "");
+        return keyMappings.values().stream()
+                .filter(d -> d.activateGroups().length > 0 || d.activateValues().length > 0)
+                .filter(d -> matchActivate(d, contextGroup, context))
+                .sorted(Comparator.comparingInt(ExtensionDescriptor<T>::activateOrder).reversed())
+                .map(ExtensionDescriptor::target)
+                .collect(Collectors.toList());
+    }
+
+    private boolean matchActivate(ExtensionDescriptor<T> descriptor, String contextGroup, Map<String, String> context) {
+        if (descriptor.activateGroups().length > 0) {
+            boolean groupMatch = Arrays.asList(descriptor.activateGroups()).contains(contextGroup);
+            if (!groupMatch) return false;
+        }
+        if (descriptor.activateValues().length > 0) {
+            for (String key : descriptor.activateValues()) {
+                if (!context.containsKey(key)) return false;
+            }
+        }
+        return true;
+    }
+
     public Map<ExtensionKey, ExtensionDescriptor<T>> keyMappings() {
         return keyMappings;
     }

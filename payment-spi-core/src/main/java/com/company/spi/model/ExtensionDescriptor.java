@@ -12,6 +12,9 @@ public record ExtensionDescriptor<T>(Class<T> contractType,
                                      int order,
                                      boolean defaultExtension,
                                      boolean wrapper,
+                                     String[] activateGroups,
+                                     String[] activateValues,
+                                     int activateOrder,
                                      T target) {
 
     public ExtensionDescriptor {
@@ -22,5 +25,7 @@ public record ExtensionDescriptor<T>(Class<T> contractType,
         Objects.requireNonNull(target, "target must not be null.");
         tags = tags == null ? new String[0] : Arrays.copyOf(tags, tags.length);
         group = group == null ? "" : group;
+        activateGroups = activateGroups == null ? new String[0] : Arrays.copyOf(activateGroups, activateGroups.length);
+        activateValues = activateValues == null ? new String[0] : Arrays.copyOf(activateValues, activateValues.length);
     }
 }

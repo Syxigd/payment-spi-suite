@@ -75,6 +75,12 @@ public class ExtensionLoader {
         if (name.isEmpty()) {
             throw new IllegalArgumentException("Extension name must not be blank: " + implementationType.getName());
         }
+
+        com.company.spi.annotation.Activate activate = implementationType.getAnnotation(com.company.spi.annotation.Activate.class);
+        String[] activateGroups = activate != null ? activate.group() : new String[0];
+        String[] activateValues = activate != null ? activate.value() : new String[0];
+        int activateOrder = activate != null ? activate.order() : 0;
+
         return new ExtensionDescriptor<>(
                 contractType,
                 implementationType,
@@ -85,6 +91,9 @@ public class ExtensionLoader {
                 annotation.order(),
                 annotation.defaultExtension(),
                 annotation.wrapper(),
+                activateGroups,
+                activateValues,
+                activateOrder,
                 target
         );
     }
@@ -114,7 +123,8 @@ public class ExtensionLoader {
             extension = new ExtensionDescriptor<>(
                 extension.contractType(), extension.implementationType(), extension.name(),
                 extension.group(), extension.tags(), extension.extensionKey(),
-                extension.order(), extension.defaultExtension(), extension.wrapper(), wrapped
+                extension.order(), extension.defaultExtension(), extension.wrapper(),
+                extension.activateGroups(), extension.activateValues(), extension.activateOrder(), wrapped
             );
             descriptors.set(descriptors.indexOf(extension), extension);
         }
