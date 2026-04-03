@@ -2,7 +2,9 @@ package com.company.spi.registry;
 
 import com.company.spi.model.ExtensionDescriptor;
 import com.company.spi.model.ExtensionKey;
+import com.company.spi.proxy.AdaptiveExtensionProxy;
 
+import java.lang.reflect.Proxy;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -106,6 +108,15 @@ public class ExtensionRegistry<T> {
 
     public Map<String, ExtensionDescriptor<T>> nameMappings() {
         return nameMappings;
+    }
+
+    @SuppressWarnings("unchecked")
+    public T getAdaptive() {
+        return (T) Proxy.newProxyInstance(
+            contractType.getClassLoader(),
+            new Class<?>[]{contractType},
+            new AdaptiveExtensionProxy<>(this, contractType)
+        );
     }
 
     private String normalizeName(String name) {
