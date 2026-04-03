@@ -1,3 +1,4 @@
 com.company.demo.JsonFormatter
 com.company.demo.XmlFormatter
 com.company.demo.PlainFormatter
+com.company.demo.wrapper.LoggingWrapper

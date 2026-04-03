@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CompilerConfiguration">
+    <annotationProcessing>
+      <profile name="Maven default annotation processors profile" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <module name="payment-spi-spring-boot-starter" />
+        <module name="payment-spi-core" />
+      </profile>
+    </annotationProcessing>
+    <bytecodeTargetLevel>
+      <module name="payment-channel-alipay" target="17" />
+      <module name="payment-channel-wechat" target="17" />
+      <module name="payment-demo" target="17" />
+    </bytecodeTargetLevel>
+  </component>
+  <component name="JavacSettings">
+    <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="payment-channel-alipay" options="-parameters" />
+      <module name="payment-channel-wechat" options="-parameters" />
+      <module name="payment-demo" options="-parameters" />
+      <module name="payment-spi-core" options="-parameters" />
+      <module name="payment-spi-spring-boot-starter" options="-parameters" />
+    </option>
+  </component>
+</project>

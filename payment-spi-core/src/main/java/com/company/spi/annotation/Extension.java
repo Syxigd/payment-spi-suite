@@ -18,4 +18,6 @@ public @interface Extension {
     int order() default 0;
 
     boolean defaultExtension() default false;
+
+    boolean wrapper() default false;
 }

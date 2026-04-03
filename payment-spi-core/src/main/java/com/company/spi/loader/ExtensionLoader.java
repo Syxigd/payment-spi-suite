@@ -31,7 +31,7 @@ public class ExtensionLoader {
         for (ServiceLoader.Provider<T> provider : serviceLoader.stream().toList()) {
             descriptors.add(toDescriptor(contractType, provider.type()));
         }
-        return sort(descriptors);
+        return wrapAndSort(descriptors);
     }
 
     public <T> List<ExtensionDescriptor<T>> loadFromInstances(Class<T> contractType, Collection<? extends T> instances) {
@@ -50,7 +50,7 @@ public class ExtensionLoader {
         for (Map.Entry<Class<? extends T>, ? extends T> entry : instancesByType.entrySet()) {
             descriptors.add(toDescriptor(contractType, entry.getKey(), entry.getValue()));
         }
-        return sort(descriptors);
+        return wrapAndSort(descriptors);
     }
 
     private <T> ExtensionDescriptor<T> toDescriptor(Class<T> contractType, Class<?> rawType) {
@@ -84,6 +84,7 @@ public class ExtensionLoader {
                 ExtensionKey.of(annotation.group(), name),
                 annotation.order(),
                 annotation.defaultExtension(),
+                annotation.wrapper(),
                 target
         );
     }
@@ -91,5 +92,42 @@ public class ExtensionLoader {
     private <T> List<ExtensionDescriptor<T>> sort(List<ExtensionDescriptor<T>> descriptors) {
         descriptors.sort(Comparator.comparingInt(ExtensionDescriptor<T>::order).reversed());
         return List.copyOf(descriptors);
+    }
+
+    private <T> List<ExtensionDescriptor<T>> wrapAndSort(List<ExtensionDescriptor<T>> descriptors) {
+        List<ExtensionDescriptor<T>> wrappers = new ArrayList<>();
+        List<ExtensionDescriptor<T>> extensions = new ArrayList<>();
+
+        for (ExtensionDescriptor<T> descriptor : descriptors) {
+            if (descriptor.wrapper()) {
+                wrappers.add(descriptor);
+            } else {
+                extensions.add(descriptor);
+            }
+        }
+
+        for (ExtensionDescriptor<T> extension : extensions) {
+            T wrapped = extension.target();
+            for (ExtensionDescriptor<T> wrapper : wrappers) {
+                wrapped = wrapExtension(extension.contractType(), wrapper.implementationType(), wrapped);
+            }
+            extension = new ExtensionDescriptor<>(
+                extension.contractType(), extension.implementationType(), extension.name(),
+                extension.group(), extension.tags(), extension.extensionKey(),
+                extension.order(), extension.defaultExtension(), extension.wrapper(), wrapped
+            );
+            descriptors.set(descriptors.indexOf(extension), extension);
+        }
+
+        return sort(descriptors.stream().filter(d -> !d.wrapper()).toList());
+    }
+
+    private <T> T wrapExtension(Class<T> contractType, Class<? extends T> wrapperType, T target) {
+        try {
+            return wrapperType.getConstructor(contractType).newInstance(target);
+        } catch (Exception e) {
+            throw new IllegalStateException("Cannot wrap extension with " + wrapperType.getName() +
+                ". Wrapper must have constructor with single parameter of type " + contractType.getName(), e);
+        }
     }
 }

@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__chrome-mcp-server__select_page",
+      "mcp__chrome-mcp-server__evaluate_script",
+      "mcp__chrome-mcp-server__new_page"
+    ]
+  }
+}

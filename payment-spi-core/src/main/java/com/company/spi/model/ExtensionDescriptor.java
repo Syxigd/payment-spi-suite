@@ -11,6 +11,7 @@ public record ExtensionDescriptor<T>(Class<T> contractType,
                                      ExtensionKey extensionKey,
                                      int order,
                                      boolean defaultExtension,
+                                     boolean wrapper,
                                      T target) {
 
     public ExtensionDescriptor {

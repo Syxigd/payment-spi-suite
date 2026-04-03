@@ -1,6 +1,9 @@
 package com.company.payment.spi.autoconfigure;
 
 import com.company.payment.spi.annotation.PayExtension;
+import com.company.payment.spi.callback.CallbackIdempotencyStore;
+import com.company.payment.spi.callback.InMemoryCallbackIdempotencyStore;
+import com.company.payment.spi.callback.NoopCallbackIdempotencyStore;
 import com.company.payment.spi.capability.CallbackVerifier;
 import com.company.payment.spi.capability.PayService;
 import com.company.payment.spi.capability.QueryService;
@@ -39,6 +42,15 @@ public class PaymentSpiAutoConfiguration {
     @ConditionalOnMissingBean
     public ExtensionLoader extensionLoader(ExtensionFactory extensionFactory) {
         return new ExtensionLoader(extensionFactory);
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    public CallbackIdempotencyStore callbackIdempotencyStore(PaymentSpiProperties properties) {
+        if (properties.isEnableCallbackIdempotency()) {
+            return new InMemoryCallbackIdempotencyStore();
+        }
+        return new NoopCallbackIdempotencyStore();
     }
 
     @Bean
@@ -84,8 +96,8 @@ public class PaymentSpiAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public PaymentFacade paymentFacade(PaymentRouter paymentRouter) {
-        return new PaymentFacade(paymentRouter);
+    public PaymentFacade paymentFacade(PaymentRouter paymentRouter, CallbackIdempotencyStore callbackIdempotencyStore) {
+        return new PaymentFacade(paymentRouter, callbackIdempotencyStore);
     }
 
     private <T> ExtensionRegistry<T> createRegistry(Class<T> contractType,
