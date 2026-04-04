@@ -11,4 +11,7 @@ public record RefundRequest(
     String reason,
     Object extraData
 ) {
+    public String channel() {
+        return "";
+    }
 }
