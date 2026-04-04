@@ -46,6 +46,10 @@ public class ExtensionRegistry<T> {
         this.defaultMappings = Map.copyOf(defaultMappings);
     }
 
+    public T get(RouteKey routeKey) {
+        return getByRoute(routeKey);
+    }
+
     public T getByRoute(RouteKey routeKey) {
         ExtensionDescriptor<T> exactMatch = routeMappings.get(routeKey);
         if (exactMatch != null) {
@@ -67,7 +71,7 @@ public class ExtensionRegistry<T> {
         if (defaultDescriptor != null) {
             return defaultDescriptor.target();
         }
-        throw new PaymentSpiException("No extension found for " + contractType.getName() + " route " + routeKey);
+        return null;
     }
 
     public T getByName(String name) {
