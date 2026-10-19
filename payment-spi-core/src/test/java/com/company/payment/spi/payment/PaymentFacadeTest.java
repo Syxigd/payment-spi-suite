@@ -8,19 +8,11 @@ import com.company.payment.spi.capability.RefundService;
 import com.company.payment.spi.model.CallbackHandleResult;
 import com.company.payment.spi.model.CallbackRequest;
 import com.company.payment.spi.model.CallbackResult;
-import com.company.payment.spi.model.PayRequest;
-import com.company.payment.spi.model.PayResult;
 import com.company.payment.spi.model.PaymentContext;
-import com.company.payment.spi.model.QueryRequest;
-import com.company.payment.spi.model.QueryResult;
-import com.company.payment.spi.model.RefundRequest;
-import com.company.payment.spi.model.RefundResult;
 import com.company.payment.spi.registry.ExtensionRegistry;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PaymentFacadeTest {
 
@@ -46,16 +38,13 @@ class PaymentFacadeTest {
                 new InMemoryCallbackIdempotencyStore()
         );
 
-        CallbackRequest request = new CallbackRequest("ALIPAY", "QR", "NATIVE", "cb-001", java.util.Map.of("tradeStatus", "SUCCESS"));
+        CallbackRequest request = new CallbackRequest("cb-001", "ALIPAY", java.util.Map.of("tradeStatus", "SUCCESS"), null, null);
 
-        CallbackHandleResult first = paymentFacade.handleCallback(request, PaymentContext.empty());
-        CallbackHandleResult second = paymentFacade.handleCallback(request, PaymentContext.empty());
+        CallbackHandleResult first = paymentFacade.verify(request, PaymentContext.empty());
+        CallbackHandleResult second = paymentFacade.verify(request, PaymentContext.empty());
 
-        assertTrue(first.success());
-        assertFalse(first.duplicate());
-        assertTrue(second.success());
-        assertTrue(second.duplicate());
-        assertEquals("cb-001", second.callbackId());
+        assertEquals(CallbackHandleResult.SUCCESS, first);
+        assertEquals(CallbackHandleResult.DUPLICATE, second);
     }
 
     static class TestCallbackVerifier implements CallbackVerifier {

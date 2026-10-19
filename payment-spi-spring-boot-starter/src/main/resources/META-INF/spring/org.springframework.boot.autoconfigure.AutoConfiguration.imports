@@ -1,1 +1,2 @@
 com.company.spi.autoconfigure.SpiAutoConfiguration
+com.company.payment.spi.autoconfigure.PaymentSpiAutoConfiguration

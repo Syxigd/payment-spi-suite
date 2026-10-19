@@ -115,7 +115,8 @@ public class ExtensionLoader {
             }
         }
 
-        for (ExtensionDescriptor<T> extension : extensions) {
+        for (int i = 0; i < extensions.size(); i++) {
+            ExtensionDescriptor<T> extension = extensions.get(i);
             T wrapped = extension.target();
             for (ExtensionDescriptor<T> wrapper : wrappers) {
                 wrapped = wrapExtension(extension.contractType(), wrapper.implementationType(), wrapped);
@@ -126,10 +127,10 @@ public class ExtensionLoader {
                 extension.order(), extension.defaultExtension(), extension.wrapper(),
                 extension.activateGroups(), extension.activateValues(), extension.activateOrder(), wrapped
             );
-            descriptors.set(descriptors.indexOf(extension), extension);
+            extensions.set(i, extension);
         }
 
-        return sort(descriptors.stream().filter(d -> !d.wrapper()).toList());
+        return sort(extensions);
     }
 
     private <T> T wrapExtension(Class<T> contractType, Class<? extends T> wrapperType, T target) {

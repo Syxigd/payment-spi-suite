@@ -34,13 +34,13 @@ public class PaymentSpiAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public ExtensionFactory extensionFactory(ListableBeanFactory beanFactory) {
+    public ExtensionFactory paymentExtensionFactory(ListableBeanFactory beanFactory) {
         return new SpringBeanExtensionFactory(beanFactory, new DefaultExtensionFactory());
     }
 
     @Bean
     @ConditionalOnMissingBean
-    public ExtensionLoader extensionLoader(ExtensionFactory extensionFactory) {
+    public ExtensionLoader paymentExtensionLoader(ExtensionFactory extensionFactory) {
         return new ExtensionLoader(extensionFactory);
     }
 

@@ -12,7 +12,7 @@ import com.company.payment.spi.payment.PaymentFacade;
 import com.company.payment.spi.registry.ExtensionRegistry;
 import com.company.payment.spi.test.SpringManagedPayService;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
@@ -23,12 +23,10 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PaymentSpiAutoConfigurationTest {
 
     private final ApplicationContextRunner contextRunner = new ApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(PaymentSpiAutoConfiguration.class))
             .withUserConfiguration(TestConfiguration.class);
 
     @Test
@@ -40,13 +38,15 @@ class PaymentSpiAutoConfigurationTest {
             ExtensionRegistry<PayService> payServiceRegistry = (ExtensionRegistry<PayService>) context.getBean("payServiceRegistry");
 
             PayResult result = paymentFacade.pay(
-                    new PayRequest("SPRING", "WEB", "DIRECT", "1001", BigDecimal.TEN, Map.of()),
+                    new PayRequest("1001", BigDecimal.TEN, "CNY", "SPRING", "WEB", "DIRECT", Map.of()),
                     PaymentContext.empty()
             );
 
             assertNotNull(paymentFacade);
+            assertNotNull(context.getBean(com.company.spi.loader.ExtensionLoader.class));
+            assertNotNull(context.getBean(com.company.payment.spi.loader.ExtensionLoader.class));
             assertEquals("SPRING", result.channel());
-            assertEquals("SPRING-1001", result.externalTradeNo());
+            assertEquals("SPRING-1001", result.transactionId());
             assertSame(springManagedPayService, payServiceRegistry.getByRoute(RouteKey.of("SPRING", "WEB", "DIRECT")));
         });
     }
@@ -57,22 +57,23 @@ class PaymentSpiAutoConfigurationTest {
             PaymentFacade paymentFacade = context.getBean(PaymentFacade.class);
             CallbackIdempotencyStore callbackIdempotencyStore = context.getBean(CallbackIdempotencyStore.class);
 
-            CallbackHandleResult first = paymentFacade.handleCallback(
-                    new CallbackRequest("SPRING", "WEB", "DIRECT", "cb-1001", Map.of()),
+            CallbackHandleResult first = paymentFacade.verify(
+                    new CallbackRequest("cb-1001", "SPRING", Map.of(), null, null),
                     PaymentContext.empty()
             );
-            CallbackHandleResult second = paymentFacade.handleCallback(
-                    new CallbackRequest("SPRING", "WEB", "DIRECT", "cb-1001", Map.of()),
+            CallbackHandleResult second = paymentFacade.verify(
+                    new CallbackRequest("cb-1001", "SPRING", Map.of(), null, null),
                     PaymentContext.empty()
             );
 
             assertNotNull(callbackIdempotencyStore);
-            assertTrue(first.success());
-            assertTrue(second.duplicate());
+            assertEquals(CallbackHandleResult.SUCCESS, first);
+            assertEquals(CallbackHandleResult.DUPLICATE, second);
         });
     }
 
     @Configuration(proxyBeanMethods = false)
+    @EnableAutoConfiguration
     @Import(SpringManagedPayService.class)
     static class TestConfiguration {
     }

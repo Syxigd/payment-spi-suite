@@ -36,7 +36,7 @@ public class ExtensionRegistry<T> {
             }
 
             if (descriptor.defaultExtension()) {
-                String group = descriptor.group();
+                String group = descriptor.extensionKey().group();
                 ExtensionDescriptor<T> defaultConflict = defaultByGroup.putIfAbsent(group, descriptor);
                 if (defaultConflict != null) {
                     throw new IllegalStateException("Duplicate default extension for " + contractType.getName() + " group " + group);

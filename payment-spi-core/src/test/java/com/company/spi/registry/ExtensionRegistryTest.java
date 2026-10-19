@@ -22,6 +22,11 @@ class ExtensionRegistryTest {
         public String format(String input) { return "{\"data\":\"" + input + "\"}"; }
     }
 
+    @Extension(name = "json", group = "formatter")
+    static class DuplicateJsonFormatter implements Formatter {
+        public String format(String input) { return input; }
+    }
+
     @Extension(name = "xml", group = "formatter", tags = {"structured"})
     static class XmlFormatter implements Formatter {
         public String format(String input) { return "<data>" + input + "</data>"; }
@@ -84,7 +89,7 @@ class ExtensionRegistryTest {
     void testDuplicateKey() {
         ExtensionLoader loader = new ExtensionLoader(new DefaultExtensionFactory());
         List<ExtensionDescriptor<Formatter>> descriptors = loader.loadFromInstances(
-            Formatter.class, List.of(new JsonFormatter(), new JsonFormatter())
+            Formatter.class, List.of(new JsonFormatter(), new DuplicateJsonFormatter())
         );
 
         assertThrows(IllegalStateException.class, () ->
